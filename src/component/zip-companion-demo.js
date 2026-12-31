@@ -18,6 +18,21 @@ const ICONS = {
   terminal: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>`,
   x: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`,
   lock: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  zipBolt: `<svg class="zc-logo-svg" viewBox="0 0 437.48 439.23" fill="currentColor" aria-hidden="true"><path d="m0,0h437.48v439.23H0V0Zm5.2,433.83h426.75V5.73H5.2v428.1Z"/><path d="m192.01,182.27c-.97-2.62-1.51-4.32-2.21-5.95-15.96-37.35-31.96-74.69-47.91-112.04-4.4-10.31-.58-16.04,10.68-16.05,38.65-.02,77.31-.02,115.96,0,8.39,0,11.16,2.21,13.39,10.33,16.96,61.72,33.94,123.43,50.89,185.15,2.41,8.76-1.26,13.56-10.25,13.64-1.17,0-2.33,0-3.5,0-18.66,0-37.32,0-55.98,0h-6.63c.78,3.02,1.24,5.23,1.92,7.37,12.1,37.69,24.2,75.38,36.38,113.05,1.22,3.79,1.62,7.65-1.72,10.04-2.3,1.65-5.82,2.59-8.61,2.27-2.24-.26-4.51-2.62-6.24-4.53-24.8-27.44-49.5-54.96-74.23-82.46-31.08-34.56-62.17-69.11-93.24-103.68-1.11-1.23-2.26-2.49-3.07-3.92-2.93-5.19-.45-11.13,5.35-12.53,2.39-.58,4.95-.67,7.43-.67,21.66-.05,43.32-.03,64.98-.03,1.93,0,3.86,0,6.61,0Zm22.27-119.9c-15.82,0-31.65,0-47.47,0-1.5,0-3.28-.37-4.41.31-1.5.9-3.54,2.73-3.44,4.01.12,1.62,1.87,3.73,3.46,4.47,1.82.85,4.23.55,6.39.55,28.98.03,57.97.1,86.95-.06,4.35-.02,6.57,1.19,7.77,5.61,11.96,44.12,24.11,88.19,36.21,132.28,2.64,9.62,5.32,19.22,7.96,28.84.83,3.03,2.32,5.49,5.88,4.59,3.47-.87,4.02-3.56,3.03-6.72-.2-.63-.24-1.31-.42-1.95-15.2-55.15-30.45-110.3-45.54-165.48-1.27-4.65-3.54-6.57-8.38-6.52-15.99.18-31.98.07-47.97.07Zm-47.71,133.97c-9.49,0-18.98.04-28.46-.02-3.16-.02-6.01.7-6.02,4.34,0,3.55,2.76,4.54,5.94,4.54,18.81,0,37.62,0,56.43,0,3.12,0,5.88-.71,5.93-4.45.05-3.81-2.72-4.43-5.85-4.42-9.32.04-18.64.01-27.97.01Zm102.35,146.69c-.72-2.58-1.11-4.19-1.61-5.76-4.75-14.87-9.5-29.75-14.29-44.61-.46-1.41-.76-3.22-1.78-4.02-1.38-1.09-3.87-2.35-5.01-1.79-1.48.73-2.36,3.11-3,4.95-.31.9.49,2.21.84,3.32,4.82,15.02,9.64,30.04,14.47,45.05.46,1.42.64,3.2,1.6,4.12,1.29,1.23,3.41,2.7,4.82,2.39,1.6-.34,2.82-2.52,3.95-3.65Z"/></svg>`,
+  mic: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`,
+  micOff: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2"/><path d="M5 10v2a7 7 0 0 0 12 5"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/><line x1="12" y1="19" x2="12" y2="22"/></svg>`,
+  broadcast: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/></svg>`,
+  menu: `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`,
+  chevronLeft: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>`,
+  chevronRight: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>`,
+  pause: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`,
+  play: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`,
+  globe: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+  pip: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor" fill-opacity="0.25"/></svg>`,
+  fullscreen: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`,
+  textPlus: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L8.5 5h1L15 19"/><path d="M5.2 14h7.6"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>`,
+  textMinus: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19L8.5 5h1L15 19"/><path d="M5.2 14h7.6"/><line x1="16" y1="11" x2="22" y2="11"/></svg>`,
+  arrowsVertical: `<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6 4-4 4 4"/><path d="m8 18 4 4 4-4"/><line x1="12" y1="2" x2="12" y2="22"/></svg>`,
 };
 
 function escapeHtml(value) {
@@ -87,6 +102,7 @@ export class ZipCompanionDemoElement extends HTMLElement {
     this._layout = 'live-event';
     this._mode = 'operate'; // 'operate' | 'customize'
     this._showProtocol = false;
+    this._zcDrawerOpen = false;
     this._selectedSlot = 0;
     this._catalogCategory = 'all';
     this._catalogQuery = '';
@@ -209,6 +225,9 @@ export class ZipCompanionDemoElement extends HTMLElement {
       s.pipActive ? 'pip1' : 'pip0',
       s.translationModelStatus,
       s.broadcastActive ? 'b1' : 'b0',
+      s.captionState,
+      this._zcDrawerOpen ? 'd1' : 'd0',
+      s.obsStatus,
     ].join('|');
   }
 
@@ -265,11 +284,11 @@ export class ZipCompanionDemoElement extends HTMLElement {
     return `
       <div class="toolbar" role="region" aria-label="${escapeHtml(t(lang, 'deckLabel'))}">
         <div class="toolbar-group">
-          <div class="segmented" role="group" aria-label="Mode">
-            <button type="button" class="seg-btn accent-active" data-mode-btn="operate" aria-pressed="${
+          <div class="mode-tabs" role="group" aria-label="Mode">
+            <button type="button" class="mode-tab" data-mode-btn="operate" aria-pressed="${
               this._mode === 'operate'
             }">${ICONS.grid}<span>${escapeHtml(t(lang, 'modeOperate'))}</span></button>
-            <button type="button" class="seg-btn accent-active" data-mode-btn="customize" aria-pressed="${
+            <button type="button" class="mode-tab" data-mode-btn="customize" aria-pressed="${
               this._mode === 'customize'
             }">${ICONS.sliders}<span>${escapeHtml(t(lang, 'modeCustomize'))}</span></button>
           </div>
@@ -297,21 +316,59 @@ export class ZipCompanionDemoElement extends HTMLElement {
     const lang = this._lang;
     const s = this.simulator.state;
     const isTrans = kind === 'translated';
-    const langMeta = isTrans
-      ? LANGUAGE_BY_ID.get(s.targetLanguage)
-      : LANGUAGE_BY_ID.get(s.spokenLanguage);
-    const code = (isTrans ? s.targetLanguage : s.spokenLanguage).toUpperCase();
-    const label = isTrans ? t(lang, 'paneTranslated') : t(lang, 'paneOriginal');
+    const langCode = isTrans ? s.targetLanguage : s.spokenLanguage;
+    const langMeta = LANGUAGE_BY_ID.get(langCode);
+    const label = lang === 'fr' ? langMeta?.labelFr || langMeta?.label || langCode : langMeta?.label || langCode;
+    const roleLabel = isTrans ? `${t(lang, 'paneTranslated')} · ${label}` : label;
     const dir = langMeta?.rtl ? 'rtl' : 'ltr';
 
     return `
-      <section class="caption-pane" data-kind="${kind}" dir="${dir}" aria-label="${escapeHtml(label)}">
-        <div class="pane-header">
-          <span>${escapeHtml(label)}</span>
-          <span class="pane-lang-tag" data-pane-lang="${kind}">${escapeHtml(code)}</span>
-        </div>
+      <section class="caption-pane" data-kind="${kind}" dir="${dir}" aria-label="${escapeHtml(roleLabel)}">
+        <div class="pane-label" data-pane-lang="${kind}">${escapeHtml(roleLabel)}</div>
         <div class="pane-scroll" data-pane-scroll="${kind}" data-flow="${s.textFlow}"></div>
       </section>
+    `;
+  }
+
+  _renderZcDrawerHtml() {
+    const lang = this._lang;
+    const s = this.simulator.state;
+    const isPaused = s.captionState === 'paused';
+    const handleIcon = this._zcDrawerOpen ? ICONS.chevronRight : ICONS.chevronLeft;
+
+    return `
+      ${
+        this._zcDrawerOpen
+          ? `
+            <div class="zc-drawer-panel" role="toolbar" aria-label="${escapeHtml(t(lang, 'zcDrawerToggleAria'))}">
+              <button type="button" class="zc-drawer-btn ${isPaused ? 'is-active' : ''}" data-zc-drawer-action="pause" title="${escapeHtml(
+                t(lang, 'presetNames').pause_toggle,
+              )}" aria-label="${escapeHtml(t(lang, 'presetNames').pause_toggle)}">${isPaused ? ICONS.play : ICONS.pause}</button>
+              <button type="button" class="zc-drawer-btn" data-zc-drawer-action="size-inc" title="${escapeHtml(
+                t(lang, 'presetNames').text_size_inc,
+              )}" aria-label="${escapeHtml(t(lang, 'presetNames').text_size_inc)}">${ICONS.textPlus}</button>
+              <button type="button" class="zc-drawer-btn" data-zc-drawer-action="size-dec" title="${escapeHtml(
+                t(lang, 'presetNames').text_size_dec,
+              )}" aria-label="${escapeHtml(t(lang, 'presetNames').text_size_dec)}">${ICONS.textMinus}</button>
+              <button type="button" class="zc-drawer-btn ${s.translationEnabled ? 'is-active' : ''}" data-zc-drawer-action="translation" title="${escapeHtml(
+                t(lang, 'presetNames').translation_toggle,
+              )}" aria-label="${escapeHtml(t(lang, 'presetNames').translation_toggle)}">${ICONS.globe}</button>
+              <button type="button" class="zc-drawer-btn" data-zc-drawer-action="flow" title="${escapeHtml(
+                t(lang, 'presetNames').text_flow_toggle,
+              )}" aria-label="${escapeHtml(t(lang, 'presetNames').text_flow_toggle)}">${ICONS.arrowsVertical}</button>
+              <button type="button" class="zc-drawer-btn" data-zc-drawer-action="fullscreen" title="${escapeHtml(
+                t(lang, 'presetNames').window_fullscreen,
+              )}" aria-label="${escapeHtml(t(lang, 'presetNames').window_fullscreen)}">${ICONS.fullscreen}</button>
+              <button type="button" class="zc-drawer-btn" data-zc-drawer-action="pip" title="${escapeHtml(
+                t(lang, 'presetNames').pip_toggle,
+              )}" aria-label="${escapeHtml(t(lang, 'presetNames').pip_toggle)}">${ICONS.pip}</button>
+            </div>
+          `
+          : ''
+      }
+      <button type="button" class="zc-drawer-handle ${this._zcDrawerOpen ? 'is-open' : ''}" data-action-btn="toggle-zc-drawer" aria-expanded="${
+        this._zcDrawerOpen
+      }" aria-label="${escapeHtml(t(lang, 'zcDrawerToggleAria'))}">${handleIcon}</button>
     `;
   }
 
@@ -347,43 +404,43 @@ export class ZipCompanionDemoElement extends HTMLElement {
     if (s.tabRoute === 'broadcast') {
       return `
         <div class="broadcast-panel">
-          <div class="bcast-card wide">
-            <div>
+          <div class="bcast-banner">
+            <div class="bcast-join-group">
+              <div class="bcast-label">${escapeHtml(t(lang, 'broadcastJoinLabel'))}</div>
+              <div class="bcast-join-code">${s.broadcastActive ? escapeHtml(s.broadcastJoinCode || 'OPEN') : '---'}</div>
+            </div>
+            <div class="bcast-status-group">
               <div class="bcast-label">${escapeHtml(t(lang, 'broadcastRoomHeading'))}</div>
-              <div class="bcast-value good">${
+              <div class="bcast-value ${s.broadcastActive ? 'good' : ''}">${
                 s.broadcastActive ? escapeHtml(t(lang, 'browserListening')) : escapeHtml(t(lang, 'browserStopped'))
               }</div>
+              ${
+                s.broadcastActive
+                  ? ''
+                  : `<button type="button" class="bcast-restart" data-action-btn="restart-broadcast">${escapeHtml(
+                      t(lang, 'broadcastRestart'),
+                    )}</button>`
+              }
             </div>
-            ${
-              s.broadcastActive
-                ? ''
-                : `<button type="button" class="bcast-restart" data-action-btn="restart-broadcast">${escapeHtml(
-                    t(lang, 'broadcastRestart'),
-                  )}</button>`
-            }
           </div>
           ${
             s.broadcastActive
               ? ''
-              : `<div class="bcast-card wide"><p class="cap-empty">${escapeHtml(
-                  t(lang, 'broadcastEndedBanner'),
-                )}</p></div>`
+              : `<p class="bcast-ended-note">${escapeHtml(t(lang, 'broadcastEndedBanner'))}</p>`
           }
-          <div class="bcast-card">
-            <div class="bcast-label">${escapeHtml(t(lang, 'broadcastJoinLabel'))}</div>
-            <div class="bcast-value code">${s.broadcastActive ? escapeHtml(s.broadcastJoinCode) : '---'}</div>
-          </div>
-          <div class="bcast-card">
-            <div class="bcast-label">${escapeHtml(t(lang, 'broadcastRoomIdLabel'))}</div>
-            <div class="bcast-value" style="font-size:1.1rem">${escapeHtml(s.broadcastRoomId)}</div>
-          </div>
-          <div class="bcast-card">
-            <div class="bcast-label">${escapeHtml(t(lang, 'broadcastObsLabel'))}</div>
-            <div class="bcast-value good">${escapeHtml(s.obsStatus)}</div>
-          </div>
-          <div class="bcast-card">
-            <div class="bcast-label">${escapeHtml(t(lang, 'broadcastViewersLabel'))}</div>
-            <div class="bcast-value">${s.broadcastActive ? s.broadcastViewers : 0}</div>
+          <div class="bcast-meta-list">
+            <div class="bcast-meta-row">
+              <span class="bcast-label">${escapeHtml(t(lang, 'broadcastRoomIdLabel'))}</span>
+              <span class="bcast-meta-val">${escapeHtml(s.broadcastRoomId)}</span>
+            </div>
+            <div class="bcast-meta-row">
+              <span class="bcast-label">${escapeHtml(t(lang, 'broadcastViewersLabel'))}</span>
+              <span class="bcast-meta-val">${s.broadcastActive ? s.broadcastViewers : 0}</span>
+            </div>
+            <div class="bcast-meta-row">
+              <span class="bcast-label">${escapeHtml(t(lang, 'broadcastObsLabel'))}</span>
+              <span class="bcast-meta-val good">${escapeHtml(s.obsStatus)}</span>
+            </div>
           </div>
         </div>
       `;
@@ -393,12 +450,12 @@ export class ZipCompanionDemoElement extends HTMLElement {
       const targetInfo = LANGUAGE_BY_ID.get(s.targetLanguage);
       const targetLabel = lang === 'fr' ? targetInfo?.labelFr || s.targetLanguage : targetInfo?.label || s.targetLanguage;
       return `
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <div>
+        <div class="settings-panel">
+          <div class="settings-head">
             <h3 class="pip-opener-title">${escapeHtml(t(lang, 'settingsHeading'))}</h3>
             <p class="pip-opener-copy">${escapeHtml(t(lang, 'settingsSubheading'))}</p>
           </div>
-          <div class="settings-grid">
+          <div class="settings-list">
             <div class="setting-row"><span class="setting-key">${escapeHtml(
               t(lang, 'settingsTranslation'),
             )}</span><span class="setting-val">${escapeHtml(
@@ -470,17 +527,47 @@ export class ZipCompanionDemoElement extends HTMLElement {
             ? ['original']
             : ['translated'];
 
+    const pauseOverlay =
+      s.captionState === 'paused'
+        ? `
+          <div class="zc-paused-overlay" role="status">
+            <span class="zc-paused-text">${escapeHtml(t(lang, 'zcPausedTitle'))}</span>
+            <button type="button" class="zc-resume-btn" data-action-btn="resume-captions">${escapeHtml(
+              t(lang, 'zcResume'),
+            )}</button>
+          </div>
+        `
+        : '';
+
+    const drawerHtml = s.captionState !== 'stopped' ? this._renderZcDrawerHtml() : '';
+
     return `
       ${modelBanner}
       <div class="panes" data-layout="${layoutAttr}">
         ${paneOrder.map((kind) => this._renderCaptionPaneHtml(kind)).join('')}
       </div>
+      ${pauseOverlay}
+      ${drawerHtml}
     `;
   }
 
   _renderStageHtml() {
     const lang = this._lang;
     const s = this.simulator.state;
+    const isActive = s.captionState !== 'stopped';
+    const level = Math.max(0, Math.min(100, Math.round(s.audioLevel || 0)));
+    const isAudioLive = s.captionState === 'running' || Boolean(s.broadcastActive);
+    const levelLabel = isAudioLive
+      ? t(lang, 'zcMicLevel', { level })
+      : t(lang, 'browserStopped');
+    const micBgStyle =
+      s.captionState === 'running' && level > 0
+        ? `background-image:linear-gradient(to top, #00008b, #00008b ${Math.max(
+            0,
+            level - 5,
+          )}%, transparent ${Math.min(100, level + 5)}%, transparent);`
+        : 'background-image:none;';
+
     const routeUrl =
       s.tabRoute === 'broadcast'
         ? t(lang, 'browserRouteBroadcast')
@@ -524,57 +611,93 @@ export class ZipCompanionDemoElement extends HTMLElement {
       `;
     }
 
-    const chrome =
-      s.windowState === 'fullscreen'
-        ? `
+    if (s.windowState === 'fullscreen') {
+      return `
+        <div class="stage-card" data-window-state="fullscreen" data-popout="false">
           <div class="fullscreen-exit-bar">
             <span>${escapeHtml(routeUrl)} · ${escapeHtml(statusText)}</span>
             <button type="button" class="chrome-action-btn" data-action-btn="exit-fullscreen">${escapeHtml(
               t(lang, 'exitFullscreen'),
             )}</button>
           </div>
-        `
-        : `
-          <div class="browser-chrome">
-            <div class="chrome-left">
-              <div class="win-dots" aria-hidden="true">
-                <span class="win-dot dot-close"></span>
-                <span class="win-dot dot-min"></span>
-                <span class="win-dot dot-max"></span>
-              </div>
-              <div class="url-bar">${ICONS.lock}<span>${escapeHtml(routeUrl)}</span></div>
-            </div>
-            <div class="status-chip" data-state="${s.captionState}" data-stage-status>
-              <span class="status-square" aria-hidden="true"></span>
-              <span data-stage-status-text>${escapeHtml(statusText)}</span>
-            </div>
-          </div>
-          <div class="stage-subbar">
-            <div class="subbar-meta">
-              <span>${escapeHtml(t(lang, 'syntheticLabel'))}</span>
-              <span class="stage-meter" aria-hidden="true">
-                <span class="stage-meter-track">
-                  <span class="stage-meter-fill" data-stage-meter-fill style="width:${s.audioLevel || 0}%"></span>
-                </span>
-                <span data-stage-meter-val>${s.audioLevel || 0}%</span>
-              </span>
-            </div>
-            <div class="spoken-switch">
-              <span>${escapeHtml(t(lang, 'spokenLangLabel'))}:</span>
-              <button type="button" class="spoken-btn" data-spoken-btn="en" aria-pressed="${
-                s.spokenLanguage === 'en'
-              }">${escapeHtml(t(lang, 'spokenEn'))}</button>
-              <button type="button" class="spoken-btn" data-spoken-btn="fr" aria-pressed="${
-                s.spokenLanguage === 'fr'
-              }">${escapeHtml(t(lang, 'spokenFr'))}</button>
-            </div>
-          </div>
-        `;
+          ${innerContent}
+        </div>
+      `;
+    }
+
+    const obsIndicator =
+      s.obsStatus === 'streaming'
+        ? `<span class="zc-obs-indicator"><span class="zc-obs-dot" aria-hidden="true"></span>OBS</span>`
+        : '';
+
+    const broadcastLink =
+      s.broadcastActive && s.broadcastJoinCode
+        ? `<button type="button" class="zc-broadcast-link" data-zc-nav="/stream">${escapeHtml(
+            t(lang, 'zcBroadcastBanner', { code: s.broadcastJoinCode }),
+          )}</button>`
+        : '';
 
     return `
       <div class="stage-card" data-window-state="${s.windowState}" data-popout="false">
-        ${chrome}
+        <div class="zc-browser-strip">
+          <span class="zc-strip-url">${ICONS.lock}<span>${escapeHtml(routeUrl)}</span></span>
+          <span class="zc-strip-sim">${escapeHtml(t(lang, 'zcSimLabel'))}</span>
+        </div>
+        <header class="zc-header" data-active="${isActive ? 'true' : 'false'}">
+          <button type="button" class="zc-logo-btn" data-zc-nav="/" title="ZipCaptions">
+            ${ICONS.zipBolt}
+            <span class="zc-brand">${escapeHtml(
+              isActive ? t(lang, 'zcAppTitleActive') : t(lang, 'zcAppTitle'),
+            )}</span>
+          </button>
+          ${broadcastLink}
+          <div class="zc-header-actions">
+            ${obsIndicator}
+            ${
+              s.tabRoute !== 'broadcast'
+                ? `<button type="button" class="zc-icon-btn" data-zc-nav="/stream" title="${escapeHtml(
+                    t(lang, 'presetNames').nav_broadcast,
+                  )}" aria-label="${escapeHtml(t(lang, 'presetNames').nav_broadcast)}">${ICONS.broadcast}</button>`
+                : ''
+            }
+            <button
+              type="button"
+              class="zc-mic-btn"
+              data-zc-mic-btn
+              data-state="${s.captionState}"
+              aria-label="${escapeHtml(t(lang, 'zcMicToggleAria'))}"
+              aria-pressed="${isActive ? 'true' : 'false'}"
+              title="${escapeHtml(t(lang, 'zcMicToggleAria'))}"
+              style="${micBgStyle}"
+            >${isActive ? ICONS.mic : ICONS.micOff}</button>
+            ${
+              !isActive
+                ? `<button type="button" class="zc-icon-btn" data-zc-nav="${
+                    s.tabRoute === 'settings' ? '/' : '/settings'
+                  }" title="${escapeHtml(
+                    t(lang, 'presetNames').nav_settings,
+                  )}" aria-label="${escapeHtml(t(lang, 'presetNames').nav_settings)}">${ICONS.menu}</button>`
+                : ''
+            }
+          </div>
+        </header>
         ${innerContent}
+        <footer class="zc-footer">
+          <div class="zc-footer-spoken">
+            <span>${escapeHtml(t(lang, 'spokenLangLabel'))}:</span>
+            <button type="button" class="zc-footer-lang" data-spoken-btn="en" aria-pressed="${
+              s.spokenLanguage === 'en'
+            }">${escapeHtml(t(lang, 'spokenEn'))}</button>
+            <button type="button" class="zc-footer-lang" data-spoken-btn="fr" aria-pressed="${
+              s.spokenLanguage === 'fr'
+            }">${escapeHtml(t(lang, 'spokenFr'))}</button>
+          </div>
+          <div class="zc-footer-meta">
+            <span class="zc-footer-level" data-stage-meter-val>${escapeHtml(levelLabel)}</span>
+            <span aria-hidden="true">·</span>
+            <span>© Zip Solutions</span>
+          </div>
+        </footer>
       </div>
     `;
   }
@@ -784,15 +907,23 @@ export class ZipCompanionDemoElement extends HTMLElement {
     const level = Math.max(0, Math.min(100, Math.round(s.audioLevel || 0)));
     const peak = Math.max(0, Math.min(100, Math.round(s.audioPeakLevel || 0)));
 
-    const stageFill = this.shadow.querySelector('[data-stage-meter-fill]');
-    const stageVal = this.shadow.querySelector('[data-stage-meter-val]');
-    if (stageFill) {
-      stageFill.style.width = `${level}%`;
-      stageFill.style.backgroundColor =
-        level >= 85 ? '#eb3737' : level >= 65 ? '#f5b400' : '#00d264';
+    const micBtn = this.shadow.querySelector('[data-zc-mic-btn]');
+    if (micBtn) {
+      if (s.captionState === 'running' && level > 0) {
+        micBtn.style.backgroundImage = `linear-gradient(to top, #00008b, #00008b ${Math.max(
+          0,
+          level - 5,
+        )}%, transparent ${Math.min(100, level + 5)}%, transparent)`;
+      } else {
+        micBtn.style.backgroundImage = 'none';
+      }
     }
+    const stageVal = this.shadow.querySelector('[data-stage-meter-val]');
     if (stageVal) {
-      stageVal.textContent = `${level}%`;
+      const isAudioLive = s.captionState === 'running' || Boolean(s.broadcastActive);
+      stageVal.textContent = isAudioLive
+        ? t(this._lang, 'zcMicLevel', { level })
+        : t(this._lang, 'browserStopped');
     }
 
     const patchMeterEl = (container, meter) => {
@@ -848,19 +979,6 @@ export class ZipCompanionDemoElement extends HTMLElement {
     const lang = this._lang;
     const s = this.simulator.state;
 
-    // Patch stage status chip
-    const statusChip = this.shadow.querySelector('[data-stage-status]');
-    const statusText = this.shadow.querySelector('[data-stage-status-text]');
-    if (statusChip && statusText) {
-      statusChip.setAttribute('data-state', s.captionState);
-      statusText.textContent =
-        s.captionState === 'running'
-          ? t(lang, 'browserListening')
-          : s.captionState === 'paused'
-            ? t(lang, 'browserPaused')
-            : t(lang, 'browserStopped');
-    }
-
     // Patch download progress bar
     const dlText = this.shadow.querySelector('[data-dl-text]');
     const dlFill = this.shadow.querySelector('[data-dl-fill]');
@@ -882,7 +1000,11 @@ export class ZipCompanionDemoElement extends HTMLElement {
       scrollEl.setAttribute('data-flow', s.textFlow);
       const langTag = this.shadow.querySelector(`[data-pane-lang="${kind}"]`);
       if (langTag) {
-        langTag.textContent = (kind === 'translated' ? s.targetLanguage : s.spokenLanguage).toUpperCase();
+        const langCode = kind === 'translated' ? s.targetLanguage : s.spokenLanguage;
+        const langMeta = LANGUAGE_BY_ID.get(langCode);
+        const label =
+          lang === 'fr' ? langMeta?.labelFr || langMeta?.label || langCode : langMeta?.label || langCode;
+        langTag.textContent = kind === 'translated' ? `${t(lang, 'paneTranslated')} · ${label}` : label;
       }
       const paneEl = scrollEl.closest('.caption-pane');
       if (paneEl) {
@@ -891,13 +1013,6 @@ export class ZipCompanionDemoElement extends HTMLElement {
       }
 
       const nodes = [];
-      if (s.captionState === 'paused' && kind === 'original') {
-        const badge = document.createElement('span');
-        badge.className = 'paused-callout';
-        badge.textContent = t(lang, 'pausedBadge');
-        nodes.push(badge);
-      }
-
       const linesToRender =
         s.textFlow === 'top-down' ? [...s.captionLines].reverse() : s.captionLines;
       const liveText = kind === 'translated' ? s.liveTranslatedText : s.liveText;
@@ -905,7 +1020,8 @@ export class ZipCompanionDemoElement extends HTMLElement {
       const buildLine = (text, isLive) => {
         const p = document.createElement('p');
         p.className = isLive ? 'cap-line live' : 'cap-line';
-        p.style.fontSize = `${sizeSpec.rem}rem`;
+        const fontRem = isLive ? Number((sizeSpec.rem * 1.16).toFixed(3)) : sizeSpec.rem;
+        p.style.fontSize = `${fontRem}rem`;
         p.style.lineHeight = String(lhSpec.value);
         p.textContent = text;
         return p;
@@ -1073,13 +1189,53 @@ export class ZipCompanionDemoElement extends HTMLElement {
       });
     });
 
+    this._mountRoot.querySelectorAll('[data-zc-mic-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this.simulator.executeAction('listen_control', { mode: 'toggle' });
+      });
+    });
+
+    this._mountRoot.querySelectorAll('[data-zc-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const route = btn.getAttribute('data-zc-nav') || '/';
+        this.simulator.executeAction('tab_navigate', { route });
+      });
+    });
+
+    this._mountRoot.querySelectorAll('[data-zc-drawer-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const act = btn.getAttribute('data-zc-drawer-action');
+        if (act === 'pause') {
+          this.simulator.executeAction('pause_control', { mode: 'toggle' });
+        } else if (act === 'size-inc') {
+          this.simulator.executeAction('text_size', { direction: 'increase' });
+        } else if (act === 'size-dec') {
+          this.simulator.executeAction('text_size', { direction: 'decrease' });
+        } else if (act === 'translation') {
+          this.simulator.executeAction('translation_enable', { mode: 'toggle' });
+        } else if (act === 'flow') {
+          this.simulator.executeAction('text_flow', { flow: 'toggle' });
+        } else if (act === 'fullscreen') {
+          this.simulator.executeAction('window_state', { state: 'toggle_fullscreen' });
+        } else if (act === 'pip') {
+          this.simulator.executeAction('pip_toggle', { mode: 'toggle' });
+        }
+      });
+    });
+
     this._mountRoot.querySelectorAll('[data-action-btn]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const action = btn.getAttribute('data-action-btn');
         if (action === 'toggle-protocol') {
           this._showProtocol = !this._showProtocol;
           this.render();
+        } else if (action === 'toggle-zc-drawer') {
+          this._zcDrawerOpen = !this._zcDrawerOpen;
+          this.render();
+        } else if (action === 'resume-captions') {
+          this.simulator.executeAction('pause_control', { mode: 'resume' });
         } else if (action === 'reset-demo') {
+          this._zcDrawerOpen = false;
           this.simulator.reset({ uiLang: this._lang });
           this._announce(t(this._lang, 'announcedReset'));
         } else if (action === 'reset-layout') {
