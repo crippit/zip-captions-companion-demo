@@ -9,6 +9,7 @@ import {
   STARTER_LAYOUTS,
   getStarterSlots,
 } from '../data/presets.js';
+import { VARIABLE_CATALOG, VARIABLE_CATEGORIES } from '../data/variables.js';
 import { CompanionSimulator, LINE_HEIGHTS, TEXT_SIZES } from '../engine/simulator.js';
 
 const ICONS = {
@@ -106,6 +107,8 @@ export class ZipCompanionDemoElement extends HTMLElement {
     this._selectedSlot = 0;
     this._catalogCategory = 'all';
     this._catalogQuery = '';
+    this._varCategory = 'all';
+    this._varQuery = '';
     this._slots = getStarterSlots(this._layout, this._deck);
     this._dragSource = null; // { kind: 'preset', id } | { kind: 'slot', index }
     this._unsubscribe = null;
@@ -224,10 +227,19 @@ export class ZipCompanionDemoElement extends HTMLElement {
       s.isPopout ? 'pop1' : 'pop0',
       s.pipActive ? 'pip1' : 'pip0',
       s.translationModelStatus,
+      s.translationEnabled ? 'te1' : 'te0',
+      s.translationMode,
+      s.splitOrientation,
+      s.paneOrder,
+      s.pipContent,
+      s.reloading ? 'r1' : 'r0',
       s.broadcastActive ? 'b1' : 'b0',
+      s.broadcastJoinCode,
+      s.broadcastRoomId,
       s.captionState,
       this._zcDrawerOpen ? 'd1' : 'd0',
       s.obsStatus,
+      this._varCategory,
     ].join('|');
   }
 
@@ -885,18 +897,94 @@ export class ZipCompanionDemoElement extends HTMLElement {
     `;
   }
 
+  _getFilteredVariables() {
+    const lang = this._lang;
+    const q = this._varQuery.trim().toLowerCase();
+    return VARIABLE_CATALOG.filter((item) => {
+      if (this._varCategory !== 'all' && item.category !== this._varCategory) {
+        return false;
+      }
+      if (!q) return true;
+      const label = (lang === 'fr' ? item.labelFr : item.labelEn).toLowerCase();
+      const desc = (lang === 'fr' ? item.descFr : item.descEn).toLowerCase();
+      return (
+        item.id.toLowerCase().includes(q) ||
+        label.includes(q) ||
+        desc.includes(q) ||
+        item.category.toLowerCase().includes(q)
+      );
+    });
+  }
+
+  _renderVariableItemsHtml(varsMap) {
+    const lang = this._lang;
+    const items = this._getFilteredVariables();
+    if (items.length === 0) {
+      return `<p class="var-empty">${escapeHtml(t(lang, 'varEmpty'))}</p>`;
+    }
+    return items
+      .map((item) => {
+        const token = `$(zipcaptions:${item.id})`;
+        const rawVal = varsMap[item.id];
+        const displayVal = rawVal === '' || rawVal === undefined ? '—' : String(rawVal);
+        const desc = lang === 'fr' ? item.descFr : item.descEn;
+        return `
+          <div class="var-ref-item" data-var-item="${item.id}">
+            <div class="var-ref-top">
+              <button
+                type="button"
+                class="var-token-btn"
+                data-copy-var="${escapeHtml(token)}"
+                title="${escapeHtml(token)}"
+              >${escapeHtml(token)}</button>
+              <span class="var-val" data-var-val="${item.id}">${escapeHtml(displayVal)}</span>
+            </div>
+            <p class="var-desc">${escapeHtml(desc)}</p>
+          </div>
+        `;
+      })
+      .join('');
+  }
+
   _renderProtocolHtml() {
     if (!this._showProtocol) return '';
     const lang = this._lang;
+    const vars = this.simulator.getVariables();
+    const catTabs = VARIABLE_CATEGORIES.map(
+      (cat) =>
+        `<button type="button" class="var-cat-btn" data-var-cat-btn="${cat.id}" aria-pressed="${
+          this._varCategory === cat.id
+        }">${escapeHtml(t(lang, cat.labelKey))}</button>`,
+    ).join('');
+
     return `
-      <section class="protocol-panel" aria-label="${escapeHtml(t(lang, 'protocolHeading'))}">
-        <div>
-          <h3 class="proto-heading">${escapeHtml(t(lang, 'lastCommandLabel'))}</h3>
+      <section class="protocol-panel" id="protocol-panel" aria-label="${escapeHtml(t(lang, 'protocolHeading'))}">
+        <div class="proto-top-row">
+          <div>
+            <h3 class="proto-title">${escapeHtml(t(lang, 'protocolHeading'))}</h3>
+            <p class="proto-subtitle">${escapeHtml(t(lang, 'protocolSubtitle'))}</p>
+          </div>
+        </div>
+        <div class="proto-cmd-block">
+          <h4 class="proto-heading">${escapeHtml(t(lang, 'lastCommandLabel'))}</h4>
           <pre class="proto-json" data-proto-json></pre>
         </div>
-        <div>
-          <h3 class="proto-heading">${escapeHtml(t(lang, 'variablesLabel'))}</h3>
-          <div class="var-grid" data-var-grid></div>
+        <div class="proto-vars-block">
+          <div class="proto-vars-head">
+            <h4 class="proto-heading">${escapeHtml(t(lang, 'variablesLabel'))}</h4>
+            <label class="sr-only" for="var-search">${escapeHtml(t(lang, 'varSearchPlaceholder'))}</label>
+            <input
+              id="var-search"
+              class="var-search-input"
+              type="search"
+              placeholder="${escapeHtml(t(lang, 'varSearchPlaceholder'))}"
+              value="${escapeHtml(this._varQuery)}"
+            />
+          </div>
+          <div class="var-filter-bar" role="group" aria-label="Variable categories">${catTabs}</div>
+          <div class="var-ref-grid" data-var-grid>
+            ${this._renderVariableItemsHtml(vars)}
+          </div>
         </div>
       </section>
     `;
@@ -1049,29 +1137,63 @@ export class ZipCompanionDemoElement extends HTMLElement {
       scrollEl.scrollTop = s.textFlow === 'top-down' ? 0 : scrollEl.scrollHeight;
     }
 
-    // Patch Document PiP floating body
+    // Patch Document PiP floating body (with real split-pane layout respecting splitOrientation and paneOrder)
     const pipBody = this.shadow.querySelector('[data-pip-body]');
     if (pipBody) {
+      const isSplit = s.pipContent === 'split';
+      pipBody.setAttribute('data-pip-layout', isSplit ? s.splitOrientation : 'single');
       const pipLabel = this.shadow.querySelector('[data-pip-feed-label]');
-      if (pipLabel) pipLabel.textContent = s.pipContent.toUpperCase();
+      if (pipLabel) {
+        if (isSplit) {
+          const orient = s.splitOrientation === 'vertical' ? 'STACKED' : 'SIDE-BY-SIDE';
+          pipLabel.textContent = `SPLIT · ${orient}`;
+        } else {
+          pipLabel.textContent = s.pipContent.toUpperCase();
+        }
+      }
       const latestLine = s.captionLines[s.captionLines.length - 1];
       const origText = s.liveText || latestLine?.original || '';
       const transText = s.liveTranslatedText || latestLine?.translated || '';
+      const spokenMeta = LANGUAGE_BY_ID.get(s.spokenLanguage);
       const transMeta = LANGUAGE_BY_ID.get(s.targetLanguage);
-      const pipNodes = [];
-      if (s.pipContent === 'original' || s.pipContent === 'split') {
+      const spokenLabel =
+        lang === 'fr'
+          ? spokenMeta?.labelFr || spokenMeta?.label || s.spokenLanguage
+          : spokenMeta?.label || s.spokenLanguage;
+      const transLabel =
+        lang === 'fr'
+          ? transMeta?.labelFr || transMeta?.label || s.targetLanguage
+          : transMeta?.label || s.targetLanguage;
+
+      const pipOrder =
+        isSplit && s.paneOrder === 'translated-first'
+          ? ['translated', 'original']
+          : isSplit
+            ? ['original', 'translated']
+            : s.pipContent === 'translated'
+              ? ['translated']
+              : ['original'];
+
+      const pipScaleRem = Number(Math.min(1.24, Math.max(0.82, sizeSpec.rem * 0.92)).toFixed(3));
+      const pipNodes = pipOrder.map((kind) => {
+        const isTrans = kind === 'translated';
+        const pane = document.createElement('div');
+        pane.className = 'pip-pane';
+        pane.setAttribute('data-kind', kind);
+        pane.setAttribute('dir', (isTrans ? transMeta?.rtl : spokenMeta?.rtl) ? 'rtl' : 'ltr');
+
+        const lbl = document.createElement('span');
+        lbl.className = 'pip-pane-label';
+        lbl.textContent = isTrans ? `${t(lang, 'paneTranslated')} · ${transLabel}` : spokenLabel;
+
         const p = document.createElement('p');
-        p.className = 'pip-feed-line';
-        p.textContent = origText || t(lang, 'emptyCaptions');
-        pipNodes.push(p);
-      }
-      if (s.pipContent === 'translated' || s.pipContent === 'split') {
-        const p = document.createElement('p');
-        p.className = 'pip-feed-line trans';
-        if (transMeta?.rtl) p.setAttribute('dir', 'rtl');
-        p.textContent = transText || t(lang, 'emptyCaptions');
-        pipNodes.push(p);
-      }
+        p.className = isTrans ? 'pip-feed-line trans' : 'pip-feed-line';
+        p.style.fontSize = `${pipScaleRem}rem`;
+        p.textContent = (isTrans ? transText : origText) || t(lang, 'emptyCaptions');
+
+        pane.append(lbl, p);
+        return pane;
+      });
       pipBody.replaceChildren(...pipNodes);
     }
 
@@ -1101,7 +1223,7 @@ export class ZipCompanionDemoElement extends HTMLElement {
       }
     });
 
-    // Patch protocol panel
+    // Patch protocol panel in place without losing focus or scroll position
     const jsonEl = this.shadow.querySelector('[data-proto-json]');
     if (jsonEl) {
       jsonEl.textContent = s.lastCommand
@@ -1111,38 +1233,12 @@ export class ZipCompanionDemoElement extends HTMLElement {
     const varGrid = this.shadow.querySelector('[data-var-grid]');
     if (varGrid) {
       const vars = this.simulator.getVariables();
-      const previewKeys = [
-        'caption_state',
-        'audio_level',
-        'audio_active',
-        'last_word',
-        'last_translated_word',
-        'translation_mode',
-        'target_language',
-        'translation_model_status',
-        'pip_active',
-        'pip_content',
-        'window_state',
-        'is_popout',
-        'broadcast_active',
-        'broadcast_join_code',
-        'broadcast_viewers',
-      ];
-      varGrid.replaceChildren(
-        ...previewKeys.map((key) => {
-          const cell = document.createElement('div');
-          cell.className = 'var-cell';
-          const name = document.createElement('span');
-          name.className = 'var-name';
-          name.textContent = `$(zipcaptions:${key})`;
-          const val = document.createElement('span');
-          val.className = 'var-val';
-          val.setAttribute('data-var-val', key);
-          val.textContent = String(vars[key] === '' ? '—' : vars[key]);
-          cell.append(name, val);
-          return cell;
-        }),
-      );
+      varGrid.querySelectorAll('[data-var-val]').forEach((valEl) => {
+        const key = valEl.getAttribute('data-var-val');
+        if (!key || !(key in vars)) return;
+        const raw = vars[key];
+        valEl.textContent = raw === '' || raw === undefined ? '—' : String(raw);
+      });
     }
 
     this._patchMeterRegions();
@@ -1229,6 +1325,14 @@ export class ZipCompanionDemoElement extends HTMLElement {
         if (action === 'toggle-protocol') {
           this._showProtocol = !this._showProtocol;
           this.render();
+          if (this._showProtocol) {
+            requestAnimationFrame(() => {
+              const panel = this.shadow.getElementById('protocol-panel');
+              if (panel && typeof panel.scrollIntoView === 'function') {
+                panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              }
+            });
+          }
         } else if (action === 'toggle-zc-drawer') {
           this._zcDrawerOpen = !this._zcDrawerOpen;
           this.render();
@@ -1392,6 +1496,55 @@ export class ZipCompanionDemoElement extends HTMLElement {
     }
 
     this._bindPresetItems();
+
+    // Protocol & Variables explorer controls
+    this._mountRoot.querySelectorAll('[data-var-cat-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        this._varCategory = btn.getAttribute('data-var-cat-btn') || 'all';
+        this.render();
+      });
+    });
+
+    const varSearch = this._mountRoot.querySelector('#var-search');
+    if (varSearch) {
+      varSearch.addEventListener('input', () => {
+        this._varQuery = varSearch.value;
+        const caret = varSearch.selectionStart;
+        const grid = this._mountRoot.querySelector('[data-var-grid]');
+        if (grid) {
+          grid.innerHTML = this._renderVariableItemsHtml(this.simulator.getVariables());
+          this._bindVarCopyButtons();
+        }
+        if (typeof caret === 'number') {
+          varSearch.setSelectionRange(caret, caret);
+        }
+      });
+    }
+
+    this._bindVarCopyButtons();
+  }
+
+  _bindVarCopyButtons() {
+    this._mountRoot.querySelectorAll('[data-copy-var]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const token = btn.getAttribute('data-copy-var') || '';
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+            await navigator.clipboard.writeText(token);
+          }
+        } catch {
+          // Ignore clipboard denial in restricted contexts; still show visual feedback
+        }
+        const orig = btn.textContent;
+        btn.textContent = `${t(this._lang, 'varCopied')}!`;
+        btn.setAttribute('data-copied', 'true');
+        this._announce(`${t(this._lang, 'varCopied')}: ${token}`);
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.removeAttribute('data-copied');
+        }, 1200);
+      });
+    });
   }
 
   _bindPresetItems() {

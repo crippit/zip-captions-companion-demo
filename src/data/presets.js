@@ -296,14 +296,21 @@ const CORE_PRESETS = [
   makePreset({
     id: 'translation_mode_cycle',
     category: 'translation',
+    isToggle: true,
     action: { actionId: 'translation_mode', options: { mode: 'cycle' } },
     renderButton(state) {
+      const labels = {
+        split: 'MODE\nSPLIT',
+        'translated-only': 'MODE\nTRANS',
+        'original-only': 'MODE\nORIG',
+        off: 'MODE\nOFF',
+      };
+      const active = state.translationMode !== 'off';
       return {
-        text: `CYCLE\n${state.translationMode}`,
-        bgcolor: COLORS.slate,
+        text: labels[state.translationMode] || `MODE\n${state.translationMode}`,
+        bgcolor: active ? COLORS.indigo : COLORS.slate,
         color: COLORS.white,
-        active: false,
-        compact: true,
+        active,
       };
     },
   }),
@@ -382,7 +389,7 @@ const CORE_PRESETS = [
     },
     renderButton(state) {
       if (state.pipActive) {
-        return { text: 'PiP ON\nCLOSE', bgcolor: COLORS.teal, color: COLORS.white, active: true };
+        return { text: 'CLOSE\nPiP', bgcolor: COLORS.teal, color: COLORS.white, active: true };
       }
       return { text: 'OPEN\nPiP', bgcolor: COLORS.slate, color: COLORS.white, active: false };
     },
@@ -448,12 +455,17 @@ const CORE_PRESETS = [
     category: 'pip',
     action: { actionId: 'pip_content', options: { content: 'cycle' } },
     renderButton(state) {
+      const label =
+        state.pipContent === 'original'
+          ? 'ORIG'
+          : state.pipContent === 'translated'
+            ? 'TRANS'
+            : 'SPLIT';
       return {
-        text: `PiP\n${state.pipContent}`,
+        text: `PiP\n${label}`,
         bgcolor: state.pipActive ? COLORS.teal : COLORS.slate,
         color: COLORS.white,
         active: Boolean(state.pipActive),
-        compact: true,
       };
     },
   }),
@@ -758,7 +770,7 @@ export const STARTER_LAYOUTS = {
       'audio_meter',
       'broadcast_toggle',
       'translation_toggle',
-      'translation_mode_split',
+      'translation_mode_cycle',
       'translation_orientation_toggle',
       'lang_fr',
       'lang_es',
@@ -817,7 +829,7 @@ export const STARTER_LAYOUTS = {
     standard: [
       'listen_toggle',
       'translation_toggle',
-      'translation_mode_split',
+      'translation_mode_cycle',
       'translation_orientation_toggle',
       'translation_swap_panes',
       'lang_fr',

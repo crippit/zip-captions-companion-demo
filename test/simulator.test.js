@@ -10,6 +10,7 @@ import {
   STARTER_LAYOUTS,
   getStarterSlots,
 } from '../src/data/presets.js';
+import { VARIABLE_CATALOG } from '../src/data/variables.js';
 import { CompanionSimulator } from '../src/engine/simulator.js';
 
 test('all 58 presets map to valid categories, EN/FR strings, and render button visuals', () => {
@@ -175,3 +176,43 @@ test('CompanionSimulator handles recognition, audio meter, clear screen, transla
 
   sim.destroy();
 });
+
+test('all 45 documented Companion variables match simulator output and PiP labels use clear wording', () => {
+  assert.equal(VARIABLE_CATALOG.length, 45);
+  const ids = new Set(VARIABLE_CATALOG.map((entry) => entry.id));
+  assert.equal(ids.size, 45, 'VARIABLE_CATALOG contains duplicate IDs');
+
+  const sim = new CompanionSimulator({ uiLang: 'en' });
+  const vars = sim.getVariables();
+
+  for (const entry of VARIABLE_CATALOG) {
+    assert.ok(
+      Object.prototype.hasOwnProperty.call(vars, entry.id),
+      `Simulator missing variable "${entry.id}"`,
+    );
+    assert.ok(
+      typeof entry.descEn === 'string' && entry.descEn.trim().length > 0,
+      `Missing EN description for "${entry.id}"`,
+    );
+    assert.ok(
+      typeof entry.descFr === 'string' && entry.descFr.trim().length > 0,
+      `Missing FR description for "${entry.id}"`,
+    );
+  }
+
+  assert.equal(
+    PRESET_BY_ID.get('pip_toggle').renderButton({ ...sim.state, pipActive: true }).text,
+    'CLOSE\nPiP',
+  );
+  assert.equal(
+    PRESET_BY_ID.get('pip_feed_cycle').renderButton({
+      ...sim.state,
+      pipContent: 'split',
+      pipActive: true,
+    }).text,
+    'PiP\nSPLIT',
+  );
+
+  sim.destroy();
+});
+

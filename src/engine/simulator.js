@@ -104,6 +104,7 @@ export class CompanionSimulator {
       recognitionError: '',
       recognitionEngine: 'web',
       spokenLanguage: spoken,
+      spokenDialect: spoken === 'fr' ? 'fr-CA' : 'en-CA',
       audioLevel: 48,
       audioPeakLevel: 64,
       captionLines: initialLines,
@@ -125,11 +126,14 @@ export class CompanionSimulator {
       pipActive: false,
       pipContent: 'split',
       togglePipShortcut: 'KeyI',
+      fullscreenActive: false,
 
       textSizeIndex: 2,
       lineHeightIndex: 2,
       renderHistory: 15,
       textFlow: 'bottom-up',
+      theme: 'Zip-Dark',
+      fontFamily: 'Atkinson Hyperlegible',
       shortcutsEnabled: true,
 
       obsStatus: 'streaming',
@@ -192,6 +196,7 @@ export class CompanionSimulator {
     if (code !== 'en' && code !== 'fr') return;
     if (this.state.spokenLanguage === code) return;
     this.state.spokenLanguage = code;
+    this.state.spokenDialect = code === 'fr' ? 'fr-CA' : 'en-CA';
     if (this.state.targetLanguage === code) {
       this.state.targetLanguage = code === 'fr' ? 'en' : 'fr';
       this.state.translationModelStatus = this.downloadedLanguages.has(this.state.targetLanguage)
@@ -692,13 +697,34 @@ export class CompanionSimulator {
 
   getVariables() {
     const s = this.state;
+    const latestLine = s.captionLines[s.captionLines.length - 1];
     return {
+      // Connection & Browser / Tab
       connection_state: s.connectionState,
+      tab_open: s.tabOpen,
+      tab_focused: s.tabFocused,
+      tab_route: s.tabRoute,
+      window_state: s.windowState,
+      is_popout: s.isPopout,
+
+      // Recognition & Audio
       caption_state: s.captionState,
+      recognition_error: s.recognitionError,
+      recognition_engine: s.recognitionEngine,
+      spoken_language: s.spokenLanguage,
+      spoken_dialect: s.spokenDialect,
       audio_level: s.audioLevel,
       audio_active: s.audioLevel > 0,
+
+      // Captions
       last_word: s.lastWord,
       last_translated_word: s.lastTranslatedWord,
+      live_text: s.liveText,
+      live_translated_text: s.liveTranslatedText,
+      last_line: latestLine?.original || '',
+      last_translated_line: latestLine?.translated || '',
+
+      // Translation
       translation_enabled: s.translationEnabled,
       translation_mode: s.translationMode,
       target_language: s.targetLanguage,
@@ -706,20 +732,31 @@ export class CompanionSimulator {
       pane_order: s.paneOrder,
       translation_model_status: s.translationModelStatus,
       translation_download_progress: s.translationDownloadProgress,
+
+      // Document PiP & Fullscreen
+      pip_supported: s.pipSupported,
       pip_active: s.pipActive,
       pip_content: s.pipContent,
       toggle_pip_shortcut: s.togglePipShortcut,
+      fullscreen_active: s.fullscreenActive,
+
+      // Display & Layout
       text_size: TEXT_SIZES[s.textSizeIndex].id,
       line_height: LINE_HEIGHTS[s.lineHeightIndex].id,
       render_history: s.renderHistory,
       text_flow: s.textFlow,
-      tab_route: s.tabRoute,
-      window_state: s.windowState,
-      is_popout: s.isPopout,
+      theme: s.theme,
+      font_family: s.fontFamily,
+      shortcuts_enabled: s.shortcutsEnabled,
+
+      // OBS & Broadcast
       obs_status: s.obsStatus,
+      obs_feed: s.obsFeed,
       broadcast_active: s.broadcastActive,
+      broadcast_room_id: s.broadcastActive ? s.broadcastRoomId : '',
       broadcast_join_code: s.broadcastActive ? s.broadcastJoinCode : '',
       broadcast_viewers: s.broadcastActive ? s.broadcastViewers : 0,
+      transcription_enabled: s.transcriptionEnabled,
     };
   }
 }
