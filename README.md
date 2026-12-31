@@ -2,7 +2,7 @@
 
 Interactive **Bitfocus Companion + Elgato Stream Deck** simulator for [Zip Captions](https://zipcaptions.app) (`v0.6.2`) and the official Companion module (`v1.2.0`). Built for prospective users to test live buttons, tally colors, on-device translations, Document Picture-in-Picture, and custom layouts before installing hardware or software.
 
-- **All 54 Companion presets** faithfully mirrored (Core Controls, Translation, 17 Languages, Document PiP, Display & Layout, Window & Browser, OBS & Broadcast)
+- **All 58 Companion presets** faithfully mirrored (Core Controls + live segmented VU meters, Translation, 17 Languages, Document PiP, Display & Layout, Window & Browser, OBS & Broadcast with Start / Toggle / End)
 - **3 Stream Deck form factors:** Mini (`3×2`), Standard (`5×3`), and XL (`8×4`)
 - **4 starter scenarios:** Live Event & AV, Multilingual, Classroom, and OBS / Broadcast
 - **Drag-and-drop customizer:** Select any slot, click or drag presets to assign, or drag keys onto each other to swap

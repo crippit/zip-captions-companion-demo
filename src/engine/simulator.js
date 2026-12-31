@@ -54,12 +54,15 @@ export class CompanionSimulator {
   constructor(options = {}) {
     this.listeners = new Set();
     this.streamTimer = null;
+    this.meterTimer = null;
     this.activityTimer = null;
     this.downloadTimer = null;
     this.reloadTimer = null;
     this.segmentIndex = 0;
     this.wordIndex = 0;
     this.lineSeq = 1;
+    this.meterPhase = 0;
+    this.audioPeakExpiresAt = 0;
     this.reset(options, false);
   }
 
@@ -83,6 +86,8 @@ export class CompanionSimulator {
     this.segmentIndex = 2;
     this.wordIndex = 0;
     this.lineSeq = 1;
+    this.meterPhase = 0;
+    this.audioPeakExpiresAt = 0;
 
     const initialLines = [0, 1].map((idx) => this.buildLineRecord(idx, spoken, target));
     const latest = initialLines[initialLines.length - 1];
@@ -99,6 +104,8 @@ export class CompanionSimulator {
       recognitionError: '',
       recognitionEngine: 'web',
       spokenLanguage: spoken,
+      audioLevel: 48,
+      audioPeakLevel: 64,
       captionLines: initialLines,
       liveText: '',
       liveTranslatedText: '',
@@ -211,18 +218,67 @@ export class CompanionSimulator {
   }
 
   startStream(intervalMs = 340) {
-    if (this.streamTimer) return;
-    this.streamTimer = setInterval(() => {
-      if (this.state.captionState === 'running') {
-        this.tickWord();
-      }
-    }, intervalMs);
+    if (!this.streamTimer) {
+      this.streamTimer = setInterval(() => {
+        if (this.state.captionState === 'running') {
+          this.tickWord();
+        }
+      }, intervalMs);
+    }
+    if (!this.meterTimer) {
+      this.meterTimer = setInterval(() => {
+        this.tickAudioMeter();
+      }, 120);
+    }
   }
 
   stopStream() {
     if (this.streamTimer) {
       clearInterval(this.streamTimer);
       this.streamTimer = null;
+    }
+    if (this.meterTimer) {
+      clearInterval(this.meterTimer);
+      this.meterTimer = null;
+    }
+  }
+
+  tickAudioMeter() {
+    const active = this.state.captionState === 'running' || Boolean(this.state.broadcastActive);
+    if (!active) {
+      if (this.state.audioLevel !== 0 || this.state.audioPeakLevel !== 0) {
+        this.state.audioLevel = 0;
+        this.state.audioPeakLevel = 0;
+        this.audioPeakExpiresAt = 0;
+        this.emit('meter');
+      }
+      return;
+    }
+
+    this.meterPhase += 0.55;
+    const envelope =
+      0.52 +
+      0.24 * Math.sin(this.meterPhase) +
+      0.16 * Math.sin(this.meterPhase * 2.3 + 0.8) +
+      0.1 * Math.cos(this.meterPhase * 0.43);
+    const activityBoost = this.state.captionActivity ? 18 : -8;
+    const rawLevel = Math.round(envelope * 78 + activityBoost);
+    const nextLevel = Math.max(8, Math.min(96, rawLevel));
+
+    const now = Date.now();
+    let nextPeak = this.state.audioPeakLevel;
+    if (nextLevel >= nextPeak) {
+      nextPeak = nextLevel;
+      this.audioPeakExpiresAt = now + 800;
+    } else if (now >= this.audioPeakExpiresAt) {
+      nextPeak = nextLevel;
+      this.audioPeakExpiresAt = now + 800;
+    }
+
+    if (nextLevel !== this.state.audioLevel || nextPeak !== this.state.audioPeakLevel) {
+      this.state.audioLevel = nextLevel;
+      this.state.audioPeakLevel = nextPeak;
+      this.emit('meter');
     }
   }
 
@@ -565,10 +621,64 @@ export class CompanionSimulator {
         break;
       }
 
+      case 'broadcast_start': {
+        const roomMode = options.roomMode || 'default';
+        const roomId = String(options.roomId || '').trim();
+        const requireJoinCode = options.requireJoinCode || 'default';
+        const autoAcceptModal = options.autoAcceptModal !== false;
+        cmd = this.recordCommand('broadcast_start', {
+          roomMode,
+          roomId,
+          requireJoinCode,
+          autoAcceptModal,
+        });
+        s.broadcastActive = true;
+        s.tabRoute = 'broadcast';
+        s.captionState = 'running';
+        s.obsStatus = 'streaming';
+        s.broadcastRoomId =
+          roomMode === 'specific' && roomId ? roomId : 'zip-live-482';
+        s.broadcastJoinCode = requireJoinCode === 'none' ? '' : '482-917';
+        s.broadcastViewers = 28;
+        break;
+      }
+
+      case 'broadcast_toggle': {
+        if (s.broadcastActive) {
+          cmd = this.recordCommand('broadcast_end', {
+            confirm: options.confirmEnd !== false,
+          });
+          s.broadcastActive = false;
+          s.obsStatus = 'connected';
+          s.broadcastViewers = 0;
+        } else {
+          const roomMode = options.roomMode || 'default';
+          const roomId = String(options.roomId || '').trim();
+          const requireJoinCode = options.requireJoinCode || 'default';
+          const autoAcceptModal = options.autoAcceptModal !== false;
+          cmd = this.recordCommand('broadcast_start', {
+            roomMode,
+            roomId,
+            requireJoinCode,
+            autoAcceptModal,
+          });
+          s.broadcastActive = true;
+          s.tabRoute = 'broadcast';
+          s.captionState = 'running';
+          s.obsStatus = 'streaming';
+          s.broadcastRoomId =
+            roomMode === 'specific' && roomId ? roomId : 'zip-live-482';
+          s.broadcastJoinCode = requireJoinCode === 'none' ? '' : '482-917';
+          s.broadcastViewers = 28;
+        }
+        break;
+      }
+
       case 'broadcast_end': {
         cmd = this.recordCommand('broadcast_end', { confirm: options.confirm !== false });
         s.broadcastActive = false;
         s.obsStatus = 'connected';
+        s.broadcastViewers = 0;
         break;
       }
 
@@ -585,6 +695,8 @@ export class CompanionSimulator {
     return {
       connection_state: s.connectionState,
       caption_state: s.captionState,
+      audio_level: s.audioLevel,
+      audio_active: s.audioLevel > 0,
       last_word: s.lastWord,
       last_translated_word: s.lastTranslatedWord,
       translation_enabled: s.translationEnabled,
@@ -607,6 +719,7 @@ export class CompanionSimulator {
       obs_status: s.obsStatus,
       broadcast_active: s.broadcastActive,
       broadcast_join_code: s.broadcastActive ? s.broadcastJoinCode : '',
+      broadcast_viewers: s.broadcastActive ? s.broadcastViewers : 0,
     };
   }
 }

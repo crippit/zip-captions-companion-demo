@@ -78,6 +78,75 @@ const CORE_PRESETS = [
     },
   }),
   makePreset({
+    id: 'listen_with_meter',
+    category: 'core',
+    isToggle: true,
+    action: { actionId: 'listen_control', options: { mode: 'toggle' } },
+    renderButton(state) {
+      const meter = {
+        style: 'right',
+        level: state.audioLevel || 0,
+        peak: state.audioPeakLevel || 0,
+      };
+      if (state.captionState === 'running') {
+        return {
+          text: 'LIVE\nSTOP',
+          bgcolor: COLORS.green,
+          color: COLORS.white,
+          active: true,
+          meter,
+        };
+      }
+      if (state.captionState === 'paused') {
+        return {
+          text: 'PAUSED\nSTOP',
+          bgcolor: COLORS.amber,
+          color: COLORS.black,
+          active: true,
+          meter,
+        };
+      }
+      if (state.captionState === 'error') {
+        return {
+          text: 'MIC\nERROR',
+          bgcolor: COLORS.red,
+          color: COLORS.white,
+          active: false,
+          meter,
+        };
+      }
+      return {
+        text: `LISTEN\n${state.captionState}`,
+        bgcolor: COLORS.slate,
+        color: COLORS.white,
+        active: false,
+        meter,
+      };
+    },
+  }),
+  makePreset({
+    id: 'audio_meter',
+    category: 'core',
+    action: null,
+    renderButton(state) {
+      const active = state.captionState === 'running' || Boolean(state.broadcastActive);
+      const level = state.audioLevel || 0;
+      const isHot = level >= 85;
+      const isSilent = active && level < 5;
+      return {
+        text: `MIC\n${level}%`,
+        bgcolor: isHot ? COLORS.red : isSilent ? COLORS.amber : COLORS.darkBg,
+        color: isSilent ? COLORS.black : COLORS.white,
+        active: active && level > 0,
+        meter: {
+          style: 'bottom',
+          level,
+          peak: state.audioPeakLevel || 0,
+        },
+      };
+    },
+  }),
+  makePreset({
     id: 'pause_toggle',
     category: 'core',
     isToggle: true,
@@ -585,6 +654,58 @@ const CORE_PRESETS = [
     },
   }),
   makePreset({
+    id: 'broadcast_start',
+    category: 'obs',
+    action: {
+      actionId: 'broadcast_start',
+      options: {
+        roomMode: 'default',
+        roomId: '',
+        requireJoinCode: 'default',
+        autoAcceptModal: true,
+      },
+    },
+    renderButton(state) {
+      if (state.broadcastActive) {
+        return {
+          text: `LIVE\n${state.broadcastJoinCode || 'ON'}`,
+          bgcolor: COLORS.red,
+          color: COLORS.white,
+          active: true,
+          compact: true,
+        };
+      }
+      return { text: 'START\nSHARE', bgcolor: COLORS.teal, color: COLORS.white, active: false };
+    },
+  }),
+  makePreset({
+    id: 'broadcast_toggle',
+    category: 'obs',
+    isToggle: true,
+    action: {
+      actionId: 'broadcast_toggle',
+      options: {
+        roomMode: 'default',
+        roomId: '',
+        requireJoinCode: 'default',
+        autoAcceptModal: true,
+        confirmEnd: true,
+      },
+    },
+    renderButton(state) {
+      if (state.broadcastActive) {
+        return {
+          text: `END\n${state.broadcastJoinCode || 'LIVE'}`,
+          bgcolor: COLORS.red,
+          color: COLORS.white,
+          active: true,
+          compact: true,
+        };
+      }
+      return { text: 'START\nSHARE', bgcolor: COLORS.teal, color: COLORS.white, active: false };
+    },
+  }),
+  makePreset({
     id: 'broadcast_end',
     category: 'obs',
     action: { actionId: 'broadcast_end', options: { confirm: true } },
@@ -623,19 +744,19 @@ export const STARTER_LAYOUTS = {
     id: 'live-event',
     labelKey: 'layoutLiveEvent',
     mini: [
-      'listen_toggle',
+      'listen_with_meter',
       'pause_toggle',
       'clear_screen',
+      'audio_meter',
+      'broadcast_toggle',
       'pip_toggle',
-      'translation_toggle',
-      'window_fullscreen',
     ],
     standard: [
-      'listen_toggle',
+      'listen_with_meter',
       'pause_toggle',
       'clear_screen',
-      'last_word_monitor',
-      'broadcast_join_code',
+      'audio_meter',
+      'broadcast_toggle',
       'translation_toggle',
       'translation_mode_split',
       'translation_orientation_toggle',
@@ -648,22 +769,22 @@ export const STARTER_LAYOUTS = {
       'window_fullscreen',
     ],
     xl: [
-      'listen_toggle',
+      'listen_with_meter',
       'pause_toggle',
       'clear_screen',
+      'audio_meter',
       'last_word_monitor',
       'last_translated_word_monitor',
-      'extension_status',
       'obs_status_monitor',
-      'broadcast_join_code',
+      'broadcast_toggle',
       'translation_toggle',
       'translation_mode_split',
       'translation_mode_translated',
       'translation_mode_original',
       'translation_orientation_toggle',
       'translation_swap_panes',
-      'translation_model_status',
-      'broadcast_end',
+      'broadcast_start',
+      'broadcast_join_code',
       'lang_fr',
       'lang_en',
       'lang_es',
@@ -679,7 +800,7 @@ export const STARTER_LAYOUTS = {
       'text_size_inc',
       'text_size_dec',
       'window_popout',
-      'window_fullscreen',
+      'broadcast_end',
     ],
   },
   translator: {
@@ -812,19 +933,19 @@ export const STARTER_LAYOUTS = {
     id: 'streamer',
     labelKey: 'layoutStreamer',
     mini: [
-      'listen_toggle',
-      'clear_screen',
+      'listen_with_meter',
+      'audio_meter',
       'obs_status_monitor',
-      'broadcast_join_code',
+      'broadcast_toggle',
       'pip_toggle',
       'window_popout',
     ],
     standard: [
-      'listen_toggle',
-      'pause_toggle',
+      'listen_with_meter',
+      'audio_meter',
       'clear_screen',
       'obs_status_monitor',
-      'broadcast_join_code',
+      'broadcast_toggle',
       'pip_toggle',
       'pip_feed_original',
       'pip_feed_translated',
@@ -833,15 +954,15 @@ export const STARTER_LAYOUTS = {
       'nav_captions',
       'nav_broadcast',
       'nav_settings',
-      'tab_reload',
+      'broadcast_start',
       'broadcast_end',
     ],
     xl: [
-      'listen_toggle',
+      'listen_with_meter',
       'pause_toggle',
       'clear_screen',
+      'audio_meter',
       'last_word_monitor',
-      'last_translated_word_monitor',
       'extension_status',
       'obs_status_monitor',
       'broadcast_join_code',
@@ -856,8 +977,8 @@ export const STARTER_LAYOUTS = {
       'nav_captions',
       'nav_broadcast',
       'nav_settings',
-      'tab_focus',
-      'tab_reload',
+      'broadcast_start',
+      'broadcast_toggle',
       'broadcast_end',
       'translation_toggle',
       'translation_mode_original',

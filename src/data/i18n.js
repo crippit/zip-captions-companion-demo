@@ -4,7 +4,7 @@ export const STRINGS = {
     brandName: 'Zip Solutions',
     pageHeading: 'Zip Captions on Stream Deck',
     pageSubtitle:
-      'Press live keys to drive simulated captions, on-device translation, Document Picture-in-Picture, and broadcast controls—or customize every slot from all 54 Bitfocus Companion presets.',
+      'Press live keys to drive simulated captions, VU audio meters, on-device translation, Document Picture-in-Picture, and broadcast controls—or customize every slot from all 58 Bitfocus Companion presets.',
     tryZipCaptions: 'Launch Zip Captions',
     viewModule: 'Companion Module',
     viewExtension: 'Chrome Extension',
@@ -85,7 +85,7 @@ export const STRINGS = {
 
     catalogHeading: 'Preset Library',
     catalogHint: 'Select any key on the Stream Deck, then click or drag a preset to assign it. Drag keys onto each other to swap positions.',
-    catalogSearchPlaceholder: 'Search 54 presets…',
+    catalogSearchPlaceholder: 'Search 58 presets…',
     catalogSearchLabel: 'Search presets',
     catalogSelectedSlot: 'Target slot #{slot}',
     catalogEmptySlot: 'Empty Slot',
@@ -128,6 +128,8 @@ export const STRINGS = {
 
     presetNames: {
       listen_toggle: 'Listen / Stop',
+      listen_with_meter: 'Listen / Stop (VU Meter)',
+      audio_meter: 'Audio Level VU Meter',
       pause_toggle: 'Pause / Resume',
       clear_screen: 'Clear Screen',
       last_word_monitor: 'Last Word Monitor',
@@ -163,11 +165,15 @@ export const STRINGS = {
       nav_settings: 'Go to Settings',
       obs_status_monitor: 'OBS Status',
       broadcast_join_code: 'Join Code Display',
+      broadcast_start: 'Start Broadcast',
+      broadcast_toggle: 'Start / End Broadcast',
       broadcast_end: 'End Broadcast',
     },
     presetLangTemplate: 'Language: {lang}',
     presetDesc: {
       listen_toggle: 'Starts or stops live caption recognition with green/amber/red tally feedback.',
+      listen_with_meter: 'Listen/Stop toggle with a live vertical green/amber/red VU meter overlay.',
+      audio_meter: 'Live segmented RGBA audio level meter with peak hold, clipping red alert, and silence warning.',
       pause_toggle: 'Pauses or resumes active recognition without closing the session.',
       clear_screen: 'Clears caption history and live line across local view, broadcast peers, and OBS.',
       last_word_monitor: 'Live variable readout that pulses teal whenever new words arrive.',
@@ -203,6 +209,8 @@ export const STRINGS = {
       nav_settings: 'Navigates to Settings (/settings).',
       obs_status_monitor: 'Live tally readout for OBS WebSocket streaming status.',
       broadcast_join_code: 'Displays the live Broadcast Room join code for attendee phones.',
+      broadcast_start: 'Opens /stream and starts a live audience broadcast with optional room and join-code setup.',
+      broadcast_toggle: 'One-button Start / End Broadcast toggle showing the live join code while active.',
       broadcast_end: 'Ends the active audience broadcast room.',
       lang: 'Switches Chrome on-device translation target language to {lang}.',
     },
@@ -212,7 +220,7 @@ export const STRINGS = {
     brandName: 'Solutions Zip',
     pageHeading: 'Zip Captions sur Stream Deck',
     pageSubtitle:
-      'Appuyez sur les touches pour piloter les sous-titres en direct, la traduction locale, l’incrustation Picture-in-Picture et la diffusion—ou personnalisez chaque case parmi les 54 préréglages Bitfocus Companion.',
+      'Appuyez sur les touches pour piloter les sous-titres en direct, les vumètres audio, la traduction locale, l’incrustation Picture-in-Picture et la diffusion—ou personnalisez chaque case parmi les 58 préréglages Bitfocus Companion.',
     tryZipCaptions: 'Ouvrir Zip Captions',
     viewModule: 'Module Companion',
     viewExtension: 'Extension Chrome',
@@ -293,7 +301,7 @@ export const STRINGS = {
 
     catalogHeading: 'Bibliothèque de préréglages',
     catalogHint: 'Sélectionnez une case du Stream Deck, puis cliquez ou glissez un préréglage pour l’assigner. Glissez deux touches entre elles pour les échanger.',
-    catalogSearchPlaceholder: 'Rechercher parmi 54 préréglages…',
+    catalogSearchPlaceholder: 'Rechercher parmi 58 préréglages…',
     catalogSearchLabel: 'Rechercher des préréglages',
     catalogSelectedSlot: 'Case cible n°{slot}',
     catalogEmptySlot: 'Case vide',
@@ -336,6 +344,8 @@ export const STRINGS = {
 
     presetNames: {
       listen_toggle: 'Écouter / Arrêter',
+      listen_with_meter: 'Écouter / Arrêter (Vumètre)',
+      audio_meter: 'Vumètre audio',
       pause_toggle: 'Pause / Reprendre',
       clear_screen: 'Effacer l’écran',
       last_word_monitor: 'Dernier mot',
@@ -371,11 +381,15 @@ export const STRINGS = {
       nav_settings: 'Aller aux paramètres',
       obs_status_monitor: 'État OBS',
       broadcast_join_code: 'Code de salle',
+      broadcast_start: 'Démarrer la diffusion',
+      broadcast_toggle: 'Démarrer / Arrêter diffusion',
       broadcast_end: 'Arrêter la diffusion',
     },
     presetLangTemplate: 'Langue : {lang}',
     presetDesc: {
       listen_toggle: 'Démarre ou arrête la reconnaissance vocale avec retour couleur.',
+      listen_with_meter: 'Touche Écouter / Arrêter avec vumètre vertical vert/ambre/rouge en direct.',
+      audio_meter: 'Vumètre audio RGBA à segments avec crête mémorisée, alerte saturation et silence.',
       pause_toggle: 'Met en pause ou reprend l’écoute sans fermer la session.',
       clear_screen: 'Efface l’historique et la ligne en cours sur l’écran, la diffusion et OBS.',
       last_word_monitor: 'Affiche le dernier mot capturé avec impulsion turquoise.',
@@ -411,6 +425,8 @@ export const STRINGS = {
       nav_settings: 'Ouvre les paramètres (/settings).',
       obs_status_monitor: 'Indique l’état en direct de la connexion WebSocket OBS.',
       broadcast_join_code: 'Affiche le code d’accès à la salle pour les téléphones.',
+      broadcast_start: 'Ouvre /stream et démarre la diffusion avec choix de salle et code d’accès.',
+      broadcast_toggle: 'Touche unique Démarrer / Arrêter la diffusion avec code d’accès en direct.',
       broadcast_end: 'Met fin à la diffusion en cours.',
       lang: 'Sélectionne la langue cible de traduction : {lang}.',
     },

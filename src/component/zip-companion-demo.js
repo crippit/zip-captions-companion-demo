@@ -106,7 +106,9 @@ export class ZipCompanionDemoElement extends HTMLElement {
   connectedCallback() {
     this._syncFromAttributes(true);
     this._unsubscribe = this.simulator.subscribe((state, kind, payload) => {
-      if (kind === 'tick') {
+      if (kind === 'meter') {
+        this._patchMeterRegions();
+      } else if (kind === 'tick') {
         this._patchLiveRegions();
       } else {
         this._updateOrRender();
@@ -125,13 +127,15 @@ export class ZipCompanionDemoElement extends HTMLElement {
           );
         }
       }
-      this.dispatchEvent(
-        new CustomEvent('zip-demo:state', {
-          bubbles: true,
-          composed: true,
-          detail: this.simulator.getVariables(),
-        }),
-      );
+      if (kind !== 'meter') {
+        this.dispatchEvent(
+          new CustomEvent('zip-demo:state', {
+            bubbles: true,
+            composed: true,
+            detail: this.simulator.getVariables(),
+          }),
+        );
+      }
     });
     this.simulator.startStream(360);
     this.render();
@@ -548,6 +552,12 @@ export class ZipCompanionDemoElement extends HTMLElement {
           <div class="stage-subbar">
             <div class="subbar-meta">
               <span>${escapeHtml(t(lang, 'syntheticLabel'))}</span>
+              <span class="stage-meter" aria-hidden="true">
+                <span class="stage-meter-track">
+                  <span class="stage-meter-fill" data-stage-meter-fill style="width:${s.audioLevel || 0}%"></span>
+                </span>
+                <span data-stage-meter-val>${s.audioLevel || 0}%</span>
+              </span>
             </div>
             <div class="spoken-switch">
               <span>${escapeHtml(t(lang, 'spokenLangLabel'))}:</span>
@@ -567,6 +577,26 @@ export class ZipCompanionDemoElement extends HTMLElement {
         ${innerContent}
       </div>
     `;
+  }
+
+  _renderMeterBarsHtml(meter) {
+    if (!meter) return '';
+    const segments = 10;
+    const level = Math.max(0, Math.min(100, Math.round(meter.level || 0)));
+    const peak = Math.max(0, Math.min(100, Math.round(meter.peak || 0)));
+    const litCount = level > 0 ? Math.max(1, Math.round((level / 100) * segments)) : 0;
+    const peakIdx =
+      peak > level && peak > 0 ? Math.min(segments - 1, Math.max(0, Math.ceil((peak / 100) * segments) - 1)) : -1;
+
+    let bars = '';
+    for (let i = 0; i < segments; i += 1) {
+      const pct = ((i + 1) / segments) * 100;
+      const zone = pct > 85 ? 'red' : pct > 65 ? 'amber' : 'green';
+      bars += `<span class="meter-seg" data-seg="${i}" data-zone="${zone}" data-lit="${
+        i < litCount ? 'true' : 'false'
+      }" data-peak="${i === peakIdx ? 'true' : 'false'}"></span>`;
+    }
+    return `<span class="key-meter" data-meter-style="${meter.style}" aria-hidden="true">${bars}</span>`;
   }
 
   _renderDeckHtml() {
@@ -595,6 +625,7 @@ export class ZipCompanionDemoElement extends HTMLElement {
             data-empty="${preset ? 'false' : 'true'}"
             data-selected="${customizing && this._selectedSlot === idx ? 'true' : 'false'}"
             data-customize="${customizing ? 'true' : 'false'}"
+            ${rendered?.meter ? `data-has-meter="${rendered.meter.style}"` : ''}
             ${preset?.isToggle ? `aria-pressed="${rendered?.active ? 'true' : 'false'}"` : ''}
             aria-label="${escapeHtml(aria)}"
             title="${escapeHtml(name)}"
@@ -609,6 +640,7 @@ export class ZipCompanionDemoElement extends HTMLElement {
             <span class="key-label ${rendered?.compact ? 'compact' : ''}" data-slot-label="${idx}">${
               rendered ? escapeHtml(rendered.text) : customizing ? '+' : ''
             }</span>
+            ${rendered?.meter ? this._renderMeterBarsHtml(rendered.meter) : ''}
           </button>
         `;
       })
@@ -690,7 +722,7 @@ export class ZipCompanionDemoElement extends HTMLElement {
           >
             <span class="preset-thumb" style="--key-bg:${rendered.bgcolor};--key-fg:${rendered.color}">${escapeHtml(
               rendered.text,
-            )}</span>
+            )}${rendered?.meter ? this._renderMeterBarsHtml(rendered.meter) : ''}</span>
             <span class="preset-meta">
               <span class="preset-name">${escapeHtml(name)}</span>
               <span class="preset-desc">${escapeHtml(desc)}</span>
@@ -745,6 +777,71 @@ export class ZipCompanionDemoElement extends HTMLElement {
         </div>
       </section>
     `;
+  }
+
+  _patchMeterRegions() {
+    const s = this.simulator.state;
+    const level = Math.max(0, Math.min(100, Math.round(s.audioLevel || 0)));
+    const peak = Math.max(0, Math.min(100, Math.round(s.audioPeakLevel || 0)));
+
+    const stageFill = this.shadow.querySelector('[data-stage-meter-fill]');
+    const stageVal = this.shadow.querySelector('[data-stage-meter-val]');
+    if (stageFill) {
+      stageFill.style.width = `${level}%`;
+      stageFill.style.backgroundColor =
+        level >= 85 ? '#eb3737' : level >= 65 ? '#f5b400' : '#00d264';
+    }
+    if (stageVal) {
+      stageVal.textContent = `${level}%`;
+    }
+
+    const patchMeterEl = (container, meter) => {
+      if (!container || !meter) return;
+      const segs = container.querySelectorAll('.meter-seg');
+      const count = segs.length || 10;
+      const lv = Math.max(0, Math.min(100, Math.round(meter.level || 0)));
+      const pk = Math.max(0, Math.min(100, Math.round(meter.peak || 0)));
+      const litCount = lv > 0 ? Math.max(1, Math.round((lv / 100) * count)) : 0;
+      const peakIdx =
+        pk > lv && pk > 0 ? Math.min(count - 1, Math.max(0, Math.ceil((pk / 100) * count) - 1)) : -1;
+      segs.forEach((seg, i) => {
+        seg.setAttribute('data-lit', i < litCount ? 'true' : 'false');
+        seg.setAttribute('data-peak', i === peakIdx ? 'true' : 'false');
+      });
+    };
+
+    const customizing = this._mode === 'customize';
+    this._slots.forEach((presetId, idx) => {
+      if (!presetId) return;
+      const preset = PRESET_BY_ID.get(presetId);
+      if (!preset || (presetId !== 'audio_meter' && presetId !== 'listen_with_meter')) return;
+      const btn = this.shadow.querySelector(`.deck-key[data-slot="${idx}"]`);
+      if (!btn) return;
+      const rendered = preset.renderButton(s);
+      btn.style.setProperty('--key-bg', rendered.bgcolor);
+      btn.style.setProperty('--key-fg', rendered.color);
+      const labelEl = btn.querySelector(`[data-slot-label="${idx}"]`);
+      if (labelEl) {
+        labelEl.textContent = rendered.text;
+      }
+      patchMeterEl(btn.querySelector('.key-meter'), rendered.meter);
+    });
+
+    if (customizing) {
+      this.shadow.querySelectorAll('.preset-item[data-preset-id]').forEach((item) => {
+        const pid = item.getAttribute('data-preset-id');
+        if (pid !== 'audio_meter' && pid !== 'listen_with_meter') return;
+        const preset = PRESET_BY_ID.get(pid);
+        if (!preset) return;
+        const rendered = preset.renderButton(s);
+        patchMeterEl(item.querySelector('.key-meter'), rendered.meter);
+      });
+    }
+
+    const audioVarCell = this.shadow.querySelector('[data-var-val="audio_level"]');
+    if (audioVarCell) audioVarCell.textContent = String(level);
+    const audioActiveCell = this.shadow.querySelector('[data-var-val="audio_active"]');
+    if (audioActiveCell) audioActiveCell.textContent = String(level > 0);
   }
 
   _patchLiveRegions() {
@@ -900,6 +997,8 @@ export class ZipCompanionDemoElement extends HTMLElement {
       const vars = this.simulator.getVariables();
       const previewKeys = [
         'caption_state',
+        'audio_level',
+        'audio_active',
         'last_word',
         'last_translated_word',
         'translation_mode',
@@ -907,10 +1006,11 @@ export class ZipCompanionDemoElement extends HTMLElement {
         'translation_model_status',
         'pip_active',
         'pip_content',
-        'render_history',
         'window_state',
         'is_popout',
+        'broadcast_active',
         'broadcast_join_code',
+        'broadcast_viewers',
       ];
       varGrid.replaceChildren(
         ...previewKeys.map((key) => {
@@ -921,12 +1021,15 @@ export class ZipCompanionDemoElement extends HTMLElement {
           name.textContent = `$(zipcaptions:${key})`;
           const val = document.createElement('span');
           val.className = 'var-val';
+          val.setAttribute('data-var-val', key);
           val.textContent = String(vars[key] === '' ? '—' : vars[key]);
           cell.append(name, val);
           return cell;
         }),
       );
     }
+
+    this._patchMeterRegions();
   }
 
   _bindEvents() {
@@ -1115,7 +1218,7 @@ export class ZipCompanionDemoElement extends HTMLElement {
                 const desc = getPresetDisplayDesc(preset, lang);
                 return `
                   <button type="button" class="preset-item" data-preset-id="${preset.id}" draggable="true" title="${escapeHtml(desc)}">
-                    <span class="preset-thumb" style="--key-bg:${rendered.bgcolor};--key-fg:${rendered.color}">${escapeHtml(rendered.text)}</span>
+                    <span class="preset-thumb" style="--key-bg:${rendered.bgcolor};--key-fg:${rendered.color}">${escapeHtml(rendered.text)}${rendered?.meter ? this._renderMeterBarsHtml(rendered.meter) : ''}</span>
                     <span class="preset-meta">
                       <span class="preset-name">${escapeHtml(name)}</span>
                       <span class="preset-desc">${escapeHtml(desc)}</span>

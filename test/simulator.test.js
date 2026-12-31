@@ -12,8 +12,8 @@ import {
 } from '../src/data/presets.js';
 import { CompanionSimulator } from '../src/engine/simulator.js';
 
-test('all 54 presets map to valid categories, EN/FR strings, and render button visuals', () => {
-  assert.equal(PRESETS.length, 54);
+test('all 58 presets map to valid categories, EN/FR strings, and render button visuals', () => {
+  assert.equal(PRESETS.length, 58);
   const validCategories = new Set(CATEGORIES.map((c) => c.id));
   const sim = new CompanionSimulator();
 
@@ -63,10 +63,15 @@ test('every demo transcript segment includes translations for all 17 supported l
   }
 });
 
-test('CompanionSimulator handles recognition, clear screen, translation, model download, PiP, display, window, and broadcast transitions', async () => {
+test('CompanionSimulator handles recognition, audio meter, clear screen, translation, model download, PiP, display, window, and broadcast transitions', async () => {
   const sim = new CompanionSimulator({ uiLang: 'en' });
   assert.equal(sim.state.captionState, 'running');
   assert.equal(sim.state.captionLines.length, 2);
+
+  // Audio meter ticks when active and snaps to 0 when idle
+  sim.tickAudioMeter();
+  assert.ok(sim.state.audioLevel >= 8 && sim.state.audioLevel <= 96);
+  assert.ok(sim.state.audioPeakLevel >= sim.state.audioLevel);
 
   // Pause / resume / stop / start
   sim.executeAction('pause_control', { mode: 'toggle' });
@@ -131,7 +136,7 @@ test('CompanionSimulator handles recognition, clear screen, translation, model d
   sim.executeAction('text_flow', { flow: 'toggle' });
   assert.equal(sim.state.textFlow, 'top-down');
 
-  // Window, routes, and broadcast
+  // Window, routes, and broadcast start / toggle / end
   sim.executeAction('window_state', { state: 'toggle_fullscreen' });
   assert.equal(sim.state.windowState, 'fullscreen');
   sim.executeAction('window_popout', { mode: 'popout' });
@@ -142,10 +147,31 @@ test('CompanionSimulator handles recognition, clear screen, translation, model d
   sim.executeAction('broadcast_end', { confirm: true });
   assert.equal(sim.state.broadcastActive, false);
 
+  // Audio snaps to 0 when stopped & not broadcasting
+  sim.executeAction('listen_control', { mode: 'stop' });
+  sim.tickAudioMeter();
+  assert.equal(sim.state.audioLevel, 0);
+  assert.equal(sim.state.audioPeakLevel, 0);
+
+  // broadcast_toggle restarts broadcast with join code & viewers
+  sim.executeAction('broadcast_toggle', { roomMode: 'specific', roomId: 'main-hall' });
+  assert.equal(sim.state.broadcastActive, true);
+  assert.equal(sim.state.broadcastRoomId, 'main-hall');
+  assert.equal(sim.state.broadcastViewers, 28);
+
+  // broadcast_start works idempotently with anonymous no-join-code mode
+  sim.executeAction('broadcast_end', { confirm: true });
+  sim.executeAction('broadcast_start', { roomMode: 'anonymous', requireJoinCode: 'none' });
+  assert.equal(sim.state.broadcastActive, true);
+  assert.equal(sim.state.broadcastJoinCode, '');
+
   const vars = sim.getVariables();
   assert.equal(vars.tab_route, 'broadcast');
-  assert.equal(vars.broadcast_active, false);
+  assert.equal(vars.broadcast_active, true);
+  assert.equal(vars.broadcast_viewers, 28);
   assert.equal(vars.is_popout, true);
+  assert.equal('audio_level' in vars, true);
+  assert.equal('audio_active' in vars, true);
 
   sim.destroy();
 });
