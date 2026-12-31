@@ -1,0 +1,151 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { DEMO_TRANSCRIPT_SEGMENTS, TRANSLATION_LANGUAGES } from '../src/data/captions.js';
+import { STRINGS, t } from '../src/data/i18n.js';
+import {
+  CATEGORIES,
+  DECK_SIZES,
+  PRESETS,
+  PRESET_BY_ID,
+  STARTER_LAYOUTS,
+  getStarterSlots,
+} from '../src/data/presets.js';
+import { CompanionSimulator } from '../src/engine/simulator.js';
+
+test('all 54 presets map to valid categories, EN/FR strings, and render button visuals', () => {
+  assert.equal(PRESETS.length, 54);
+  const validCategories = new Set(CATEGORIES.map((c) => c.id));
+  const sim = new CompanionSimulator();
+
+  for (const preset of PRESETS) {
+    assert.ok(validCategories.has(preset.category), `Invalid category on ${preset.id}`);
+    if (preset.langCode) {
+      assert.ok(TRANSLATION_LANGUAGES.some((l) => l.id === preset.langCode));
+    } else {
+      assert.ok(STRINGS.en.presetNames[preset.id], `Missing EN name for ${preset.id}`);
+      assert.ok(STRINGS.fr.presetNames[preset.id], `Missing FR name for ${preset.id}`);
+      assert.ok(STRINGS.en.presetDesc[preset.id], `Missing EN desc for ${preset.id}`);
+      assert.ok(STRINGS.fr.presetDesc[preset.id], `Missing FR desc for ${preset.id}`);
+    }
+    const visual = preset.renderButton(sim.state);
+    assert.equal(typeof visual.text, 'string');
+    assert.match(visual.bgcolor, /^#[0-9a-f]{6}$/i);
+    assert.match(visual.color, /^#[0-9a-f]{6}$/i);
+  }
+  assert.ok(t('fr', 'pageHeading').includes('Stream Deck'));
+  sim.destroy();
+});
+
+test('all starter layouts across mini, standard, and xl decks contain exact slot counts and valid preset IDs', () => {
+  for (const layoutId of Object.keys(STARTER_LAYOUTS)) {
+    for (const [deckId, size] of Object.entries(DECK_SIZES)) {
+      const slots = getStarterSlots(layoutId, deckId);
+      assert.equal(slots.length, size.count, `${layoutId}/${deckId} length mismatch`);
+      for (const id of slots) {
+        if (id !== null) {
+          assert.ok(PRESET_BY_ID.has(id), `${layoutId}/${deckId} references unknown preset ${id}`);
+        }
+      }
+    }
+  }
+});
+
+test('every demo transcript segment includes translations for all 17 supported languages', () => {
+  assert.equal(TRANSLATION_LANGUAGES.length, 17);
+  assert.ok(DEMO_TRANSCRIPT_SEGMENTS.length >= 8);
+  for (const [idx, seg] of DEMO_TRANSCRIPT_SEGMENTS.entries()) {
+    for (const lang of TRANSLATION_LANGUAGES) {
+      assert.ok(
+        typeof seg[lang.id] === 'string' && seg[lang.id].trim().length > 0,
+        `Segment ${idx} missing translation for "${lang.id}"`,
+      );
+    }
+  }
+});
+
+test('CompanionSimulator handles recognition, clear screen, translation, model download, PiP, display, window, and broadcast transitions', async () => {
+  const sim = new CompanionSimulator({ uiLang: 'en' });
+  assert.equal(sim.state.captionState, 'running');
+  assert.equal(sim.state.captionLines.length, 2);
+
+  // Pause / resume / stop / start
+  sim.executeAction('pause_control', { mode: 'toggle' });
+  assert.equal(sim.state.captionState, 'paused');
+  sim.executeAction('pause_control', { mode: 'resume' });
+  assert.equal(sim.state.captionState, 'running');
+  sim.executeAction('listen_control', { mode: 'stop' });
+  assert.equal(sim.state.captionState, 'stopped');
+  sim.executeAction('listen_control', { mode: 'start' });
+  assert.equal(sim.state.captionState, 'running');
+
+  // Tick streams words into liveText & liveTranslatedText
+  sim.tickWord();
+  assert.ok(sim.state.liveText.length > 0);
+  assert.ok(sim.state.lastWord.length > 0);
+
+  // Clear screen wipes history & live line
+  sim.executeAction('clear_screen', {});
+  assert.equal(sim.state.captionLines.length, 0);
+  assert.equal(sim.state.liveText, '');
+  assert.equal(sim.state.lastWord, '');
+
+  // Cached vs uncached language translation & model download
+  sim.executeAction('translation_target_language', { language: 'es' });
+  assert.equal(sim.state.translationModelStatus, 'ready');
+  sim.executeAction('translation_target_language', { language: 'ko' });
+  assert.equal(sim.state.translationModelStatus, 'downloadable');
+  sim.triggerModelDownload();
+  assert.equal(sim.state.translationModelStatus, 'downloading');
+
+  // Translation modes, orientation, swap
+  sim.executeAction('translation_mode', { mode: 'translated-only' });
+  assert.equal(sim.state.translationMode, 'translated-only');
+  sim.executeAction('translation_mode', { mode: 'cycle' });
+  assert.equal(sim.state.translationMode, 'original-only');
+  sim.executeAction('translation_orientation', { orientation: 'toggle' });
+  assert.equal(sim.state.splitOrientation, 'vertical');
+  sim.executeAction('translation_swap_panes', {});
+  assert.equal(sim.state.paneOrder, 'translated-first');
+  sim.executeAction('translation_enable', { mode: 'off' });
+  assert.equal(sim.state.translationEnabled, false);
+
+  // Document PiP
+  sim.executeAction('pip_toggle', { mode: 'toggle' });
+  assert.equal(sim.state.pipActive, true);
+  sim.executeAction('pip_content', { content: 'original' });
+  assert.equal(sim.state.pipContent, 'original');
+  sim.executeAction('pip_content', { content: 'cycle' });
+  assert.equal(sim.state.pipContent, 'translated');
+  sim.executeAction('pip_close', {});
+  assert.equal(sim.state.pipActive, false);
+
+  // Display controls
+  const startSize = sim.state.textSizeIndex;
+  sim.executeAction('text_size', { direction: 'increase' });
+  assert.equal(sim.state.textSizeIndex, startSize + 1);
+  const startLh = sim.state.lineHeightIndex;
+  sim.executeAction('line_height', { direction: 'decrease' });
+  assert.equal(sim.state.lineHeightIndex, startLh - 1);
+  sim.executeAction('render_history', { direction: 'increase' });
+  assert.equal(sim.state.renderHistory, 16);
+  sim.executeAction('text_flow', { flow: 'toggle' });
+  assert.equal(sim.state.textFlow, 'top-down');
+
+  // Window, routes, and broadcast
+  sim.executeAction('window_state', { state: 'toggle_fullscreen' });
+  assert.equal(sim.state.windowState, 'fullscreen');
+  sim.executeAction('window_popout', { mode: 'popout' });
+  assert.equal(sim.state.isPopout, true);
+  assert.equal(sim.state.windowState, 'normal');
+  sim.executeAction('tab_navigate', { route: '/stream' });
+  assert.equal(sim.state.tabRoute, 'broadcast');
+  sim.executeAction('broadcast_end', { confirm: true });
+  assert.equal(sim.state.broadcastActive, false);
+
+  const vars = sim.getVariables();
+  assert.equal(vars.tab_route, 'broadcast');
+  assert.equal(vars.broadcast_active, false);
+  assert.equal(vars.is_popout, true);
+
+  sim.destroy();
+});
