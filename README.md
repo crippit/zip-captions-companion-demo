@@ -21,6 +21,19 @@ npm run build    # Produces dist/index.html + dist/assets/* AND dist/zip-compani
 npm run preview  # Preview production build on http://localhost:4173
 ```
 
+## Social Media Exports (GIF & MP4)
+
+Render looping announcement assets featuring the live Zip Captions stage on a computer monitor and the 15-key Elgato Stream Deck MK.2 surface (zero marketing copy). Requires Python `playwright`, `ffmpeg`, and `gifsicle`.
+
+```bash
+npm run export:social                                   # All styles (studio + desk), 1:1 + 16:9, GIF + MP4
+npm run export:social -- --style studio --ratio 1x1     # Single style & aspect ratio
+npm run export:social -- --format gif --lang fr         # GIF only, French UI
+```
+
+Outputs are saved to `social-exports/` (`1080×1080` / `1280×720` @ 30 fps MP4, and `800×800` / `960×540` @ 15 fps palette-optimized GIF). Preview any scene live at `/social.html?style=studio&ratio=1x1` (or `style=desk`, `ratio=16x9`).
+
+
 ## Embedding in Astro (`zipsolutions.org`)
 
 ### Option 1: Single-file Web Component (Recommended)
